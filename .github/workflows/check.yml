@@ -1,0 +1,97 @@
+# Checks every push and pull request: no personal data, guides and skills are consistent, and the
+# quick start really works on Windows, macOS and Linux (real symlinks, in a throwaway project).
+#
+# Skipped in private repositories: a private copy holds your notes, which the personal check would
+# report, and its runs cost minutes. Start it by hand there: Actions > check > Run workflow.
+name: check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  content:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+      - name: Guides, skills and scripts
+        run: python tools/check_repo.py --run
+      - name: Personal data and secrets
+        if: ${{ !github.event.repository.private }}
+        run: python tools/check_personal.py --run
+
+  quick-start:
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, python: "3.9" }   # the oldest version the README promises; fixed image, newer ones may drop it
+          - { os: ubuntu-latest, python: "3.x" }
+          - { os: windows-latest, python: "3.x" }
+          - { os: macos-latest, python: "3.x" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Connect a project
+        run: |
+          mkdir ../demo
+          python tools/bind_project.py --run --project ../demo --dry-run
+          test ! -e ../demo/_documentation
+          python tools/bind_project.py --run --project ../demo
+
+      - name: Link the skills
+        working-directory: ../demo
+        run: |
+          python _documentation/ai-workflows-shared/_scripts/link_skills.py update
+          test -L .claude/skills/explain-commands
+          test -f .claude/skills/explain-commands/SKILL.md
+          test -f .agents/skills/explain-commands/SKILL.md
+          test -f .claude/hooks/fs_guard.py
+          test -f AGENTS.md
+          test "$(cat CLAUDE.md)" = "@AGENTS.md"
+          test -d _documentation/ai-workflows-outer/incoming
+
+      - name: A second run has nothing to do
+        working-directory: ../demo
+        run: |
+          python _documentation/ai-workflows-shared/_scripts/link_skills.py update --dry-run | tee ../second.txt
+          ! grep -E "WOULD|SKIP|BLOCKED|CONFLICT" ../second.txt
+
+      - name: Update once, updated everywhere
+        working-directory: ../demo
+        run: |
+          echo "changed once" >> "$GITHUB_WORKSPACE/ai-workflows-shared/procedure/explain-commands/SKILL.md"
+          grep -q "changed once" .claude/skills/explain-commands/SKILL.md
+
+      - name: The guard blocks a write outside the project
+        working-directory: ../demo
+        run: |
+          export CLAUDE_PROJECT_DIR="$(python -c 'import os; print(os.getcwd())')"
+          echo '{"tool_name": "Write", "tool_input": {"file_path": "../outside.txt"}}' \
+            | python .claude/hooks/fs_guard.py | tee ../guard.txt
+          grep -q '"deny"' ../guard.txt
+          echo '{"tool_name": "Write", "tool_input": {"file_path": "inside.txt"}}' \
+            | python .claude/hooks/fs_guard.py | tee ../guard.txt
+          test ! -s ../guard.txt

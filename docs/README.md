@@ -1,0 +1,25 @@
+# Guides
+
+- **Start**
+    - [01 How it works](01-how-it-works.md): the parts and how they connect
+        - [Update once, updated everywhere](01-how-it-works.md#the-idea-update-once-updated-everywhere)
+        - [The picture](01-how-it-works.md#the-picture)
+        - [An interface for you and the agent](01-how-it-works.md#an-interface-for-you-and-the-agent)
+        - [Shared, private, outer](01-how-it-works.md#shared-private-outer)
+        - [Why symlinks](01-how-it-works.md#why-symlinks)
+    - [02 Quick start](02-quick-start.md): from nothing to the first working skill
+- **Daily use**
+    - [03 Connect a project](03-connect-a-project.md): new, existing, team and several machines
+        - [Disconnect](03-connect-a-project.md#disconnect)
+    - [04 Use the skills](04-use-skills.md): how a skill starts, and the list of all skills
+        - [Core skills](04-use-skills.md#core-skills)
+        - [Optional skills](04-use-skills.md#optional-skills)
+    - [05 Skill symlinks](05-symlinks.md): what the linker makes, and how to read its output
+    - [06 Source of truth](06-source-of-truth.md): where each fact lives, and what an update reaches
+- **Extend**
+    - [07 Write a skill](07-write-a-skill.md)
+    - [08 Skills from other people](08-foreign-skills.md): scan, read, approve, link
+- **Reference**
+    - [09 Safety](09-safety.md): the rules, the hook, and what neither covers
+    - [10 Customize](10-customize.md): names, settings, other agents, updates
+    - [11 Troubleshooting](11-troubleshooting.md)

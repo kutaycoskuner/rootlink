@@ -12,3 +12,18 @@ input/
 /AGENTS.md
 /CLAUDE.md
 /GEMINI.md
+
+# ----------------------------------------------------------------------------------------
+#               rootlink
+# ----------------------------------------------------------------------------------------
+# the link each project folder gets; it holds a path of your machine
+projects/*/ai-workflows-shared
+# your own names and words for tools/check_personal.py
+personal-words.txt
+# secrets and local files
+.env
+*.key
+*.pem
+!*.example
+__pycache__/
+.temp/
